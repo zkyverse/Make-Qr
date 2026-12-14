@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QR Studio" />
+  <meta name="application-name" content="QR Studio" />
+  <title>QR Studio — Generator, Scanner & Kompres Foto</title>
+
+  <!-- Ikon Aplikasi & Favicon Resmi QR Studio -->
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg" />
+  <link rel="icon" type="image/jpeg" sizes="192x192" href="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg" />
+  <link rel="apple-touch-icon" sizes="512x512" href="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg" />
+
+  <!-- Web App Manifest untuk Install via Titik 3 Chrome -->
+  <link id="pwa-manifest-link" rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22QR%20Studio%20%26%20Alat%20Foto%20Praktis%22%2C%22short_name%22%3A%22QR%20Studio%22%2C%22description%22%3A%22Buat%20QR%20Code%20kustom%2C%20scan%20QR%20dari%20kamera%2Fgambar%2C%20dan%20kompres%20ukuran%20foto%20secara%20instan.%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fi.ibb.co.com%2FvR9nr89%2FGemini-Generated-Image-oxfk58oxfk58oxfk.jpg%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fjpeg%22%2C%22purpose%22%3A%22any%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fi.ibb.co.com%2FvR9nr89%2FGemini-Generated-Image-oxfk58oxfk58oxfk.jpg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fjpeg%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D' />
+
+  <script>
+    // Sesuaikan start_url & ikon manifest otomatis dengan URL halaman aktif
+    (function () {
+      try {
+        const logoUrl = "https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg";
+        const currentUrl = window.location.href.split('#')[0];
+        const manifestObj = {
+          name: "QR Studio & Alat Foto Praktis",
+          short_name: "QR Studio",
+          description: "Buat QR Code kustom, scan QR dari kamera/gambar, dan kompres ukuran foto secara instan.",
+          start_url: currentUrl,
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#f8fafc",
+          theme_color: "#2563eb",
+          icons: [
+            { src: logoUrl, sizes: "192x192", type: "image/jpeg", purpose: "any" },
+            { src: logoUrl, sizes: "512x512", type: "image/jpeg", purpose: "any" },
+            { src: logoUrl, sizes: "512x512", type: "image/jpeg", purpose: "maskable" }
+          ]
+        };
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          manifestLink.setAttribute(
+            'href',
+            'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj))
+          );
+        }
+      } catch (e) {
+        console.warn('Manifest setup:', e);
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QRious (Generator QR Code Canvas) & jsQR (Scanner QR Code dari Kamera/Gambar) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.93); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes scanLaser {
+      0%, 100% { top: 12%; }
+      50% { top: 86%; }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .scan-laser-line {
+      animation: scanLaser 2.2s ease-in-out infinite;
+    }
+
+    /* Styling input color bulat rapi */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center">
+
+  <!-- Container Utama Mobile-First -->
+  <div id="app-shell" class="w-full max-w-[480px] bg-slate-50 min-h-screen sm:min-h-[96vh] sm:my-4 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200/80 relative flex flex-col overflow-x-hidden">
+
+    <!-- Header Atas -->
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-100 px-5 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-600 text-white flex items-center justify-center shadow-sm shadow-blue-200 overflow-hidden shrink-0">
+          <!-- Logo Resmi QR Studio -->
+          <img
+            src="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg"
+            alt="Logo QR Studio"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <!-- Ikon QR Vector Fallback -->
+          <svg style="display:none;" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="5" height="5" x="3" y="3" rx="1"/>
+            <rect width="5" height="5" x="16" y="3" rx="1"/>
+            <rect width="5" height="5" x="3" y="16" rx="1"/>
+            <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+            <path d="M21 21v.01"/>
+            <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+            <path d="M3 12h.01"/>
+            <path d="M12 3h.01"/>
+            <path d="M12 16v.01"/>
+            <path d="M16 12h1"/>
+            <path d="M21 12v.01"/>
+            <path d="M12 21v-1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-tight truncate">QR Studio</h1>
+          <p class="text-[11px] font-medium text-slate-500 truncate">Buat QR, Scan & Kompres Foto</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-header-install" type="button" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm transition active:scale-95 items-center gap-1">
+          <span>📲</span> Install
+        </button>
+        <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-100">
+          Dev-Z
+        </span>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- ===================================================== -->
+      <!-- TAB 1: BUAT QR CODE KUSTOM -->
+      <!-- ===================================================== -->
+      <section id="page-buat" class="space-y-4 animate-fade-in">
+
+        <!-- Pilih Jenis Konten QR -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">1. Pilih Jenis QR Code</label>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" onclick="setQrType('url')" id="qr-type-url" class="qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
+              🔗 Link / URL
+            </button>
+            <button type="button" onclick="setQrType('wifi')" id="qr-type-wifi" class="qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+              📶 WiFi
+            </button>
+            <button type="button" onclick="setQrType('wa')" id="qr-type-wa" class="qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+              💬 WhatsApp
+            </button>
+            <button type="button" onclick="setQrType('text')" id="qr-type-text" class="qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+              📝 Teks Bebas
+            </button>
+            <button type="button" onclick="setQrType('vcard')" id="qr-type-vcard" class="qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+              👤 Kontak
+            </button>
+          </div>
+
+          <!-- Form Dinamis Sesuai Tipe QR -->
+          <!-- A. Link / URL -->
+          <div id="form-qr-url" class="space-y-2 pt-1">
+            <label class="text-[11px] font-bold text-slate-500">Alamat Website / Link</label>
+            <input id="qr-input-url" type="url" placeholder="https://contoh.com atau instagram.com/akun" oninput="generateQrPreview()" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+
+          <!-- B. WiFi Auto-Connect -->
+          <div id="form-qr-wifi" class="hidden space-y-2.5 pt-1">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Nama WiFi (SSID)</label>
+              <input id="qr-input-wifi-ssid" type="text" placeholder="Contoh: WiFi_Rumah_5G" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Password WiFi</label>
+                <input id="qr-input-wifi-pass" type="text" placeholder="Kata sandi WiFi" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Keamanan</label>
+                <select id="qr-input-wifi-enc" onchange="generateQrPreview()" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500">
+                  <option value="WPA">WPA / WPA2</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Tanpa Password</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. WhatsApp -->
+          <div id="form-qr-wa" class="hidden space-y-2.5 pt-1">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Nomor WhatsApp</label>
+              <input id="qr-input-wa-phone" type="tel" inputmode="numeric" placeholder="081234567890" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Pesan Otomatis (Opsional)</label>
+              <input id="qr-input-wa-msg" type="text" placeholder="Halo, saya mau tanya..." oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <!-- D. Teks Bebas -->
+          <div id="form-qr-text" class="hidden space-y-2 pt-1">
+            <label class="text-[11px] font-bold text-slate-500">Isi Teks / Catatan / No. Rekening</label>
+            <textarea id="qr-input-text" rows="3" placeholder="Ketik teks apa saja di sini..." oninput="generateQrPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          </div>
+
+          <!-- E. Kontak vCard -->
+          <div id="form-qr-vcard" class="hidden space-y-2.5 pt-1">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Nama Lengkap</label>
+              <input id="qr-input-vc-name" type="text" placeholder="Budi Santoso" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">No. HP / Telepon</label>
+                <input id="qr-input-vc-phone" type="tel" placeholder="0812..." oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Email (Opsional)</label>
+                <input id="qr-input-vc-email" type="email" placeholder="nama@email.com" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Hasil Preview QR Code & Kustomisasi Warna -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">2. Hasil & Kustomisasi Warna</span>
+            <span id="qr-char-badge" class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">Siap</span>
+          </div>
+
+          <!-- Area Kanvas QR Code -->
+          <div class="flex flex-col items-center justify-center p-5 rounded-3xl bg-slate-50 border border-slate-200/70">
+            <div id="qr-card-frame" class="p-4 rounded-2xl shadow-md border border-slate-200/60 flex flex-col items-center transition-colors" style="background-color: #ffffff;">
+              <canvas id="qr-display-canvas" width="220" height="220" class="w-[210px] h-[210px] rounded-lg"></canvas>
+              <p id="qr-caption-preview" class="hidden mt-2.5 text-xs font-extrabold tracking-tight text-center max-w-[210px] break-words" style="color: #0f172a;"></p>
+            </div>
+          </div>
+
+          <!-- Pilihan Warna QR & Warna Latar -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Warna QR</label>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="setQrFgColor('#0f172a')" class="w-7 h-7 rounded-full bg-slate-900 border-2 border-white shadow-xs ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setQrFgColor('#2563eb')" class="w-7 h-7 rounded-full bg-blue-600 border-2 border-white shadow-xs ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setQrFgColor('#059669')" class="w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-xs ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setQrFgColor('#7c3aed')" class="w-7 h-7 rounded-full bg-violet-600 border-2 border-white shadow-xs ring-1 ring-slate-300"></button>
+                <label class="w-7 h-7 rounded-full border border-slate-300 flex items-center justify-center overflow-hidden cursor-pointer relative" title="Pilih warna bebas">
+                  <input id="qr-fg-picker" type="color" value="#0f172a" oninput="setQrFgColor(this.value)" class="w-8 h-8 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Warna Latar</label>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="setQrBgColor('#ffffff')" class="w-7 h-7 rounded-full bg-white border border-slate-300 shadow-xs"></button>
+                <button type="button" onclick="setQrBgColor('#fefce8')" class="w-7 h-7 rounded-full bg-yellow-50 border border-slate-300 shadow-xs"></button>
+                <button type="button" onclick="setQrBgColor('#eff6ff')" class="w-7 h-7 rounded-full bg-blue-50 border border-slate-300 shadow-xs"></button>
+                <button type="button" onclick="setQrBgColor('#ecfdf5')" class="w-7 h-7 rounded-full bg-emerald-50 border border-slate-300 shadow-xs"></button>
+                <label class="w-7 h-7 rounded-full border border-slate-300 flex items-center justify-center overflow-hidden cursor-pointer relative" title="Pilih warna latar bebas">
+                  <input id="qr-bg-picker" type="color" value="#ffffff" oninput="setQrBgColor(this.value)" class="w-8 h-8 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Label Teks di Bawah QR -->
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Judul / Label di Bawah QR (Opsional)</label>
+            <input id="qr-caption-input" type="text" maxlength="32" placeholder="Misal: Scan WiFi Gratis / Menu Toko" oninput="generateQrPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <!-- Tombol Aksi Unduh & Simpan -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="copyCurrentQrPayload()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition active:scale-95 flex items-center justify-center gap-1.5">
+              <span>📋</span> Salin Isi QR
+            </button>
+            <button type="button" onclick="downloadQrPng()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 transition active:scale-95 flex items-center justify-center gap-1.5">
+              <span>📥</span> Unduh PNG
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 2: SCAN QR CODE (KAMERA & GAMBAR GALERI) -->
+      <!-- ===================================================== -->
+      <section id="page-scan" class="hidden space-y-4 animate-fade-in">
+
+        <!-- Kartu Pemindai Kamera & Upload Gambar -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Pemindai QR Code</h2>
+              <p class="text-[11px] text-slate-500">Gunakan kamera HP atau pilih gambar dari galeri</p>
+            </div>
+            <span id="scanner-status-pill" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+              Siap Scan
+            </span>
+          </div>
+
+          <!-- Area Viewfinder Kamera -->
+          <div id="camera-viewport-box" class="hidden relative rounded-3xl overflow-hidden bg-slate-950 aspect-square w-full border border-slate-800">
+            <video id="qr-video" playsinline muted class="w-full h-full object-cover"></video>
+            <canvas id="qr-scan-overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Bingkai Target Scan -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="w-56 h-56 border-2 border-cyan-400/80 rounded-3xl relative shadow-[0_0_0_9999px_rgba(2,6,23,0.48)]">
+                <div class="scan-laser-line absolute left-3 right-3 h-0.5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></div>
+              </div>
+            </div>
+
+            <!-- Tombol Kontrol Kamera (Ganti Kamera & Stop) -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <button type="button" onclick="toggleCameraFacing()" class="px-3.5 py-2 rounded-2xl bg-black/70 hover:bg-black text-white text-xs font-bold backdrop-blur-xs flex items-center gap-1.5">
+                <span>🔄</span> Ganti Kamera
+              </button>
+              <button type="button" onclick="stopCameraScan()" class="px-3.5 py-2 rounded-2xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold backdrop-blur-xs">
+                ✕ Tutup Kamera
+              </button>
+            </div>
+          </div>
+
+          <!-- Placeholder saat Kamera Belum Aktif -->
+          <div id="camera-idle-placeholder" class="rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 p-6 text-center space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mx-auto">
+              📷
+            </div>
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-800">Arahkan Kamera ke Kode QR</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                Otomatis membaca QR Link, WiFi, WhatsApp, maupun teks biasa.
+              </p>
+            </div>
+            <button type="button" onclick="startCameraScan()" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 transition active:scale-95">
+              🎥 Buka Kamera Scan
+            </button>
+          </div>
+
+          <!-- Pembatas ATAU -->
+          <div class="relative flex items-center justify-center">
+            <div class="border-t border-slate-200 w-full"></div>
+            <span class="bg-white px-3 text-[10px] font-bold text-slate-400 uppercase">Atau Scan dari Gambar</span>
+            <div class="border-t border-slate-200 w-full"></div>
+          </div>
+
+          <!-- Tombol Upload Gambar QR dari Galeri -->
+          <input id="qr-image-file" type="file" accept="image/*" onchange="scanQrFromImageFile(event)" class="hidden" />
+          <button type="button" onclick="document.getElementById('qr-image-file').click()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 font-bold text-xs transition active:scale-[0.98] flex items-center justify-center gap-2">
+            <span>🖼️</span>
+            <span>Pilih Foto / Screenshot QR dari Galeri</span>
+          </button>
+        </div>
+
+        <!-- Kartu Hasil Scan QR -->
+        <div id="scan-result-card" class="hidden bg-white rounded-3xl p-5 shadow-md border-2 border-blue-200 space-y-3.5 animate-pop-in">
+          <div class="flex items-center justify-between">
+            <span id="scan-result-type-badge" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase tracking-wide">
+              Hasil Scan QR
+            </span>
+            <button type="button" onclick="document.getElementById('scan-result-card').classList.add('hidden')" class="text-xs font-bold text-slate-400 hover:text-slate-600">
+              Tutup ✕
+            </button>
+          </div>
+
+          <!-- Detail Khusus Jika QR WiFi -->
+          <div id="scan-wifi-details" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+              <span>📶</span> Info Jaringan WiFi Terdeteksi
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white p-2.5 rounded-xl border border-emerald-100">
+                <span class="text-[10px] text-slate-400 block">Nama WiFi (SSID)</span>
+                <strong id="scan-wifi-ssid" class="text-slate-900 break-all">-</strong>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-emerald-100">
+                <span class="text-[10px] text-slate-400 block">Password</span>
+                <strong id="scan-wifi-pass" class="text-emerald-700 break-all">-</strong>
+              </div>
+            </div>
+            <button type="button" onclick="copyWifiPassword()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs active:scale-95 transition">
+              🔑 Salin Password WiFi
+            </button>
+          </div>
+
+          <!-- Isi Mentah Hasil Scan -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Konten QR Code</span>
+            <p id="scan-raw-text" class="text-xs font-bold text-slate-900 break-all leading-relaxed"></p>
+          </div>
+
+          <!-- Tombol Aksi Hasil Scan -->
+          <div class="flex gap-2 flex-wrap">
+            <button type="button" onclick="copyScannedText()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition active:scale-95">
+              📋 Salin Teks
+            </button>
+            <a id="btn-open-scanned-url" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs text-center shadow-sm transition active:scale-95">
+              🌐 Buka Link →
+            </a>
+            <button type="button" onclick="loadScannedIntoGenerator()" class="w-full py-2.5 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition">
+              ✨ Edit / Buat Ulang QR Ini
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 3: KOMPRES UKURAN FOTO PRAKTIS -->
+      <!-- ===================================================== -->
+      <section id="page-kompres" class="hidden space-y-4 animate-fade-in">
+
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Kompres Ukuran Foto 🗜️</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Kecilkan ukuran MB foto agar ringan dikirim lewat WA atau unggah formulir.</p>
+          </div>
+
+          <!-- Input File Foto -->
+          <input id="compress-file-input" type="file" accept="image/*" onchange="handleCompressFileSelect(event)" class="hidden" />
+          <button type="button" onclick="document.getElementById('compress-file-input').click()" class="w-full py-5 px-4 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/70 hover:bg-blue-50/40 transition flex flex-col items-center justify-center gap-1.5 text-center">
+            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">🖼️</div>
+            <span class="text-xs font-extrabold text-slate-800">Pilih Foto dari Galeri HP</span>
+            <span class="text-[11px] text-slate-400">Mendukung JPG, PNG, WebP • Diproses langsung di HP</span>
+          </button>
+
+          <!-- Panel Pengaturan & Hasil Kompresi (Muncul setelah foto dipilih) -->
+          <div id="compress-workspace" class="hidden space-y-4 pt-1 animate-fade-in">
+
+            <!-- Perbandingan Ukuran Sebelum vs Sesudah -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-600 text-white shadow-md shadow-blue-600/15">
+              <div class="flex items-center justify-between text-[11px] text-blue-100 font-semibold mb-2">
+                <span>Hasil Kompresi Real-Time</span>
+                <span id="compress-saved-badge" class="px-2.5 py-0.5 rounded-full bg-white text-blue-700 font-extrabold">Hemat 0%</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <span class="text-[10px] text-blue-100 block">Ukuran Asli</span>
+                  <strong id="compress-orig-size" class="text-sm font-extrabold block mt-0.5">0 KB</strong>
+                  <span id="compress-orig-dim" class="text-[10px] text-blue-100/80 block">0 × 0 px</span>
+                </div>
+                <div class="bg-white/15 rounded-xl p-2.5 border border-white/20">
+                  <span class="text-[10px] text-blue-100 block">Ukuran Baru</span>
+                  <strong id="compress-new-size" class="text-sm font-extrabold block mt-0.5">0 KB</strong>
+                  <span id="compress-new-dim" class="text-[10px] text-blue-100/80 block">0 × 0 px</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preset Cepat -->
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5">Preset Cepat</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="applyCompressPreset(0.6, 1024)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-bold transition">
+                  ⚡ Super Ringan
+                </button>
+                <button type="button" onclick="applyCompressPreset(0.78, 1440)" class="py-2 px-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold transition">
+                  ⚖️ Seimbang
+                </button>
+                <button type="button" onclick="applyCompressPreset(0.9, 1920)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-bold transition">
+                  ✨ HD Jernih
+                </button>
+              </div>
+            </div>
+
+            <!-- Slider Kualitas -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <label for="compress-quality-slider" class="font-bold text-slate-600">Kualitas Gambar</label>
+                <span id="compress-quality-label" class="font-extrabold text-blue-600">78%</span>
+              </div>
+              <input id="compress-quality-slider" type="range" min="15" max="95" value="78" oninput="onCompressControlChange()" class="w-full accent-blue-600 cursor-pointer" />
+            </div>
+
+            <!-- Batas Dimensi & Format -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-bold text-slate-500 block mb-1">Lebar Maksimal</label>
+                <select id="compress-max-width" onchange="onCompressControlChange()" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500">
+                  <option value="0">Ukuran Asli</option>
+                  <option value="1920">1920 px (Full HD)</option>
+                  <option value="1440" selected>1440 px (Sosmed)</option>
+                  <option value="1024">1024 px (Kirim WA)</option>
+                  <option value="800">800 px (Dokumen)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500 block mb-1">Format File</label>
+                <select id="compress-format" onchange="onCompressControlChange()" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500">
+                  <option value="image/jpeg">JPEG (Kompatibel)</option>
+                  <option value="image/webp">WebP (Lebih Kecil)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Preview Gambar Hasil -->
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative">
+              <img id="compress-preview-img" src="" alt="Preview Foto Kompres" class="w-full max-h-56 object-contain mx-auto" />
+            </div>
+
+            <!-- Tombol Unduh Hasil -->
+            <button type="button" onclick="downloadCompressedPhoto()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+              <span>📥</span>
+              <span>Unduh Foto Hasil Kompres</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 4: RIWAYAT QR & PENGATURAN APLIKASI -->
+      <!-- ===================================================== -->
+      <section id="page-riwayat" class="hidden space-y-4 animate-fade-in">
+
+        <!-- Filter Riwayat -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900">Riwayat QR Studio</h2>
+            <button type="button" onclick="confirmClearHistory()" class="text-[11px] font-bold text-rose-600 hover:text-rose-700">
+              Hapus Semua
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-2xl">
+            <button type="button" onclick="setHistoryFilter('all')" id="hist-filter-all" class="py-1.5 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm transition">Semua</button>
+            <button type="button" onclick="setHistoryFilter('created')" id="hist-filter-created" class="py-1.5 rounded-xl text-xs font-bold text-slate-600 transition">Dibuat</button>
+            <button type="button" onclick="setHistoryFilter('scanned')" id="hist-filter-scanned" class="py-1.5 rounded-xl text-xs font-bold text-slate-600 transition">Hasil Scan</button>
+          </div>
+
+          <div id="qr-history-list" class="space-y-2.5 pt-1"></div>
+        </div>
+
+        <!-- Kartu Install Aplikasi ke Layar Utama HP -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Pasang di HP (Offline Ready)</h3>
+          <button type="button" onclick="triggerPwaInstall()" class="w-full flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/70 transition text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg" alt="QR Studio" class="w-9 h-9 rounded-xl object-cover shadow-xs shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-blue-900 truncate">📲 Install QR Studio ke Layar Utama</div>
+                <div class="text-[11px] text-blue-700 mt-0.5 truncate">Buka lewat Titik 3 Chrome (⋮) → Install aplikasi</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-blue-700 shrink-0">Panduan →</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- BOTTOM NAVIGATION BAR (4 TAB) -->
+    <!-- ===================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 px-2 py-2 sm:rounded-b-[32px]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('buat')" data-tab="buat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-blue-600 bg-blue-50/80 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+          <span class="text-[10px] font-bold">Buat QR</span>
+        </button>
+
+        <button onclick="switchTab('scan')" data-tab="scan" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span class="text-[10px] font-semibold">Scan QR</span>
+        </button>
+
+        <button onclick="switchTab('kompres')" data-tab="kompres" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span class="text-[10px] font-semibold">Kompres</span>
+        </button>
+
+        <button onclick="switchTab('riwayat')" data-tab="riwayat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span class="text-[10px] font-semibold">Riwayat</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAL KONFIRMASI KUSTOM -->
+  <!-- ===================================================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl animate-pop-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">🗑️</div>
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 mt-1.5 mb-5 leading-relaxed">Yakin ingin menghapus?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('modal-confirm')" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">Batal</button>
+        <button id="confirm-ok-btn" class="flex-1 py-3 rounded-2xl bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-600/20">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAL PANDUAN INSTALL CHROME -->
+  <!-- ===================================================== -->
+  <div id="modal-install-guide" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <img src="https://i.ibb.co.com/vR9nr89/Gemini-Generated-Image-oxfk58oxfk58oxfk.jpg" alt="Logo QR Studio" class="w-10 h-10 rounded-xl object-cover shadow-sm" />
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Install QR Studio di HP</h3>
+            <p class="text-[11px] text-slate-500">Cara pasang lewat Google Chrome</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-install-guide')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 leading-relaxed">
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Buka <strong>QR Studio</strong> langsung di browser <strong>Google Chrome</strong>.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Ketuk ikon <strong>Titik 3 (⋮)</strong> di pojok kanan atas Chrome.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Pilih <strong>Install aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</span>
+        </div>
+      </div>
+      <button onclick="closeModal('modal-install-guide')" class="w-full mt-4 py-3 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-600/20">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- TOAST NOTIFIKASI -->
+  <!-- ===================================================== -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 max-w-[90vw]">
+    <span id="toast-icon">✅</span>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- LOGIKA JAVASCRIPT LENGKAP -->
+  <!-- ===================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE & KONFIGURASI UTAMA
+    // =========================================================================
+    const HISTORY_KEY = 'qrstudio_history_v1';
+
+    let qrHistory = [];
+    let currentHistoryFilter = 'all';
+
+    // State Generator QR
+    let activeQrType = 'url';
+    let qrFgColor = '#0f172a';
+    let qrBgColor = '#ffffff';
+    let currentQrPayload = 'https://google.com';
+
+    // State Scanner Kamera
+    let videoStream = null;
+    let scanAnimId = null;
+    let cameraFacingMode = 'environment'; // 'environment' (belakang) | 'user' (depan)
+    let lastScannedPayload = '';
+    let lastScannedWifiPass = '';
+
+    // State Kompres Foto
+    let originalImageObj = null;
+    let originalFileBytes = 0;
+    let originalFileName = 'foto';
+    let compressedBlob = null;
+    let compressedPreviewUrl = null;
+
+    let toastTimer = null;
+    let confirmCallback = null;
+
+    // =========================================================================
+    // 2. UTILITAS UMUM & CLIPBOARD AMAN
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function copyToClipboardSafe(text, successMsg = 'Disalin ke clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (err) {
+        showToast('Gagal menyalin teks', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        qrHistory = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        qrHistory = [];
+      }
+    }
+
+    function saveHistoryItem(kind, label, content) {
+      if (!content || !content.trim()) return;
+      // Hindari duplikat berturut-turut yang identik
+      if (qrHistory.length > 0 && qrHistory[0].content === content && qrHistory[0].kind === kind) {
+        return;
+      }
+      qrHistory.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        kind, // 'created' | 'scanned'
+        label,
+        content,
+        time: new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      });
+      if (qrHistory.length > 30) qrHistory = qrHistory.slice(0, 30);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(qrHistory));
+      } catch (e) {
+        console.warn('Gagal menyimpan riwayat:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabName) {
+      // Hentikan kamera otomatis jika pindah dari tab Scan
+      if (tabName !== 'scan' && videoStream) {
+        stopCameraScan();
+      }
+
+      ['buat', 'scan', 'kompres', 'riwayat'].forEach(t => {
+        document.getElementById(`page-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-blue-600', isActive);
+        btn.classList.toggle('bg-blue-50/80', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        const label = btn.querySelector('span');
+        if (label) {
+          label.classList.toggle('font-bold', isActive);
+          label.classList.toggle('font-semibold', !isActive);
+        }
+      });
+
+      if (tabName === 'riwayat') renderHistoryTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. GENERATOR QR CODE KUSTOM
+    // =========================================================================
+    function setQrType(type) {
+      activeQrType = type;
+      ['url', 'wifi', 'wa', 'text', 'vcard'].forEach(t => {
+        const btn = document.getElementById(`qr-type-${t}`);
+        const form = document.getElementById(`form-qr-${t}`);
+        if (t === type) {
+          btn.className = 'qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'qr-type-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
+          form.classList.add('hidden');
+        }
+      });
+      generateQrPreview();
+    }
+
+    function setQrFgColor(hex) {
+      qrFgColor = hex;
+      document.getElementById('qr-fg-picker').value = hex;
+      generateQrPreview();
+    }
+
+    function setQrBgColor(hex) {
+      qrBgColor = hex;
+      document.getElementById('qr-bg-picker').value = hex;
+      document.getElementById('qr-card-frame').style.backgroundColor = hex;
+      generateQrPreview();
+    }
+
+    function buildQrPayload() {
+      if (activeQrType === 'url') {
+        let val = document.getElementById('qr-input-url').value.trim();
+        if (!val) return { payload: 'https://google.com', label: 'Link Contoh', isEmpty: true };
+        if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
+        return { payload: val, label: 'Link / URL', isEmpty: false };
+      }
+
+      if (activeQrType === 'wifi') {
+        const ssid = document.getElementById('qr-input-wifi-ssid').value.trim();
+        const pass = document.getElementById('qr-input-wifi-pass').value;
+        const enc = document.getElementById('qr-input-wifi-enc').value;
+        if (!ssid) return { payload: 'WIFI:T:WPA;S:WiFi_Contoh;P:12345678;;', label: 'WiFi Contoh', isEmpty: true };
+        const escSsid = ssid.replace(/([\\;,:"])/g, '\\$1');
+        const escPass = pass.replace(/([\\;,:"])/g, '\\$1');
+        const wifiStr = enc === 'nopass'
+          ? `WIFI:T:nopass;S:${escSsid};;`
+          : `WIFI:T:${enc};S:${escSsid};P:${escPass};;`;
+        return { payload: wifiStr, label: `WiFi: ${ssid}`, isEmpty: false };
+      }
+
+      if (activeQrType === 'wa') {
+        let phone = document.getElementById('qr-input-wa-phone').value.replace(/\D/g, '');
+        const msg = document.getElementById('qr-input-wa-msg').value.trim();
+        if (!phone) return { payload: 'https://wa.me/6281234567890', label: 'WhatsApp Contoh', isEmpty: true };
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+        const waUrl = msg ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/${phone}`;
+        return { payload: waUrl, label: `WhatsApp: +${phone}`, isEmpty: false };
+      }
+
+      if (activeQrType === 'vcard') {
+        const name = document.getElementById('qr-input-vc-name').value.trim();
+        const phone = document.getElementById('qr-input-vc-phone').value.trim();
+        const email = document.getElementById('qr-input-vc-email').value.trim();
+        if (!name && !phone) {
+          return {
+            payload: 'BEGIN:VCARD\nVERSION:3.0\nFN:Nama Contoh\nTEL:081234567890\nEND:VCARD',
+            label: 'Kontak Contoh',
+            isEmpty: true
+          };
+        }
+        const vcard = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${name || 'Kontak'}`,
+          phone ? `TEL;TYPE=CELL:${phone}` : '',
+          email ? `EMAIL:${email}` : '',
+          'END:VCARD'
+        ].filter(Boolean).join('\n');
+        return { payload: vcard, label: `Kontak: ${name || phone}`, isEmpty: false };
+      }
+
+      // Text
+      const txt = document.getElementById('qr-input-text').value.trim();
+      if (!txt) return { payload: 'Halo dari QR Studio!', label: 'Teks Contoh', isEmpty: true };
+      return { payload: txt, label: 'Teks Bebas', isEmpty: false };
+    }
+
+    function generateQrPreview() {
+      const { payload, isEmpty } = buildQrPayload();
+      currentQrPayload = payload;
+
+      const canvas = document.getElementById('qr-display-canvas');
+      if (typeof QRious !== 'undefined') {
+        new QRious({
+          element: canvas,
+          value: payload,
+          size: 440,
+          level: 'M',
+          foreground: qrFgColor,
+          background: qrBgColor
+        });
+      }
+
+      const caption = document.getElementById('qr-caption-input').value.trim();
+      const captionEl = document.getElementById('qr-caption-preview');
+      if (caption) {
+        captionEl.textContent = caption;
+        captionEl.style.color = qrFgColor;
+        captionEl.classList.remove('hidden');
+      } else {
+        captionEl.classList.add('hidden');
+      }
+
+      const badge = document.getElementById('qr-char-badge');
+      badge.textContent = isEmpty ? 'Contoh Preview' : `${payload.length} karakter`;
+    }
+
+    function copyCurrentQrPayload() {
+      const { payload, label, isEmpty } = buildQrPayload();
+      if (!isEmpty) saveHistoryItem('created', label, payload);
+      copyToClipboardSafe(payload, 'Isi QR Code disalin!');
+    }
+
+    function downloadQrPng() {
+      const { payload, label, isEmpty } = buildQrPayload();
+      if (!isEmpty) saveHistoryItem('created', label, payload);
+
+      const caption = document.getElementById('qr-caption-input').value.trim();
+      const size = 640;
+      const padding = 48;
+      const extraBottom = caption ? 64 : 0;
+
+      // Buat kanvas HD gabungan (bingkai latar + QR + teks caption)
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = size + padding * 2;
+      exportCanvas.height = size + padding * 2 + extraBottom;
+      const ctx = exportCanvas.getContext('2d');
+
+      // Isi latar belakang
+      ctx.fillStyle = qrBgColor;
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      // Render QR tajam di kanvas sementara
+      const tempQrCanvas = document.createElement('canvas');
+      new QRious({
+        element: tempQrCanvas,
+        value: payload,
+        size: size,
+        level: 'H',
+        foreground: qrFgColor,
+        background: qrBgColor
+      });
+      ctx.drawImage(tempQrCanvas, padding, padding);
+
+      // Gambar teks caption di bawah jika ada
+      if (caption) {
+        ctx.fillStyle = qrFgColor;
+        ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, exportCanvas.width / 2, size + padding + 44, size);
+      }
+
+      const link = document.createElement('a');
+      link.download = `QRStudio_${Date.now()}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('Gambar QR PNG berhasil diunduh!', '📥');
+    }
+
+    // =========================================================================
+    // 5. SCANNER QR CODE (KAMERA LANGSUNG & GAMBAR GALERI)
+    // =========================================================================
+    async function startCameraScan() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Browser/preview ini membatasi kamera. Gunakan "Pilih Foto QR"!', '⚠️');
+        return;
+      }
+
+      try {
+        stopCameraScan();
+        const constraints = {
+          video: {
+            facingMode: { ideal: cameraFacingMode },
+            width: { ideal: 720 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        };
+
+        videoStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const video = document.getElementById('qr-video');
+        video.srcObject = videoStream;
+        await video.play();
+
+        document.getElementById('camera-idle-placeholder').classList.add('hidden');
+        document.getElementById('camera-viewport-box').classList.remove('hidden');
+        const pill = document.getElementById('scanner-status-pill');
+        pill.textContent = 'Kamera Aktif ●';
+        pill.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold';
+
+        scanVideoFrameLoop();
+      } catch (err) {
+        console.error('Camera error:', err);
+        showToast('Izin kamera ditolak/tidak tersedia. Gunakan Scan dari Gambar.', '📷');
+      }
+    }
+
+    function stopCameraScan() {
+      if (scanAnimId) {
+        cancelAnimationFrame(scanAnimId);
+        scanAnimId = null;
+      }
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+      }
+      const video = document.getElementById('qr-video');
+      if (video) video.srcObject = null;
+
+      document.getElementById('camera-viewport-box').classList.add('hidden');
+      document.getElementById('camera-idle-placeholder').classList.remove('hidden');
+      const pill = document.getElementById('scanner-status-pill');
+      pill.textContent = 'Siap Scan';
+      pill.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold';
+    }
+
+    function toggleCameraFacing() {
+      cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+      startCameraScan();
+    }
+
+    function scanVideoFrameLoop() {
+      const video = document.getElementById('qr-video');
+      if (!videoStream || !video) return;
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR !== 'undefined') {
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = video.videoWidth;
+        offCanvas.height = video.videoHeight;
+        const ctx = offCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
+
+        const imageData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert'
+        });
+
+        if (code && code.data) {
+          stopCameraScan();
+          handleScannedQrResult(code.data);
+          return;
+        }
+      }
+
+      scanAnimId = requestAnimationFrame(scanVideoFrameLoop);
+    }
+
+    function scanQrFromImageFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Batasi dimensi maks 1400px agar proses jsQR super cepat
+          const maxDim = 1400;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const code = typeof jsQR !== 'undefined'
+            ? jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' })
+            : null;
+
+          if (code && code.data) {
+            handleScannedQrResult(code.data);
+          } else {
+            showToast('QR Code tidak ditemukan pada gambar tersebut', '⚠️');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function handleScannedQrResult(rawData) {
+      lastScannedPayload = rawData;
+      lastScannedWifiPass = '';
+
+      const card = document.getElementById('scan-result-card');
+      const badge = document.getElementById('scan-result-type-badge');
+      const wifiBox = document.getElementById('scan-wifi-details');
+      const openLinkBtn = document.getElementById('btn-open-scanned-url');
+
+      document.getElementById('scan-raw-text').textContent = rawData;
+      wifiBox.classList.add('hidden');
+      openLinkBtn.classList.add('hidden');
+
+      let historyLabel = 'Hasil Scan Teks';
+
+      if (/^WIFI:/i.test(rawData)) {
+        badge.textContent = '📶 QR Jaringan WiFi';
+        const ssidMatch = rawData.match(/S:([^;]*)/i);
+        const passMatch = rawData.match(/P:([^;]*)/i);
+        const ssid = ssidMatch ? ssidMatch[1].replace(/\\([\\;,:"])/g, '$1') : '-';
+        const pass = passMatch ? passMatch[1].replace(/\\([\\;,:"])/g, '$1') : '(Tanpa Password)';
+        lastScannedWifiPass = passMatch ? pass : '';
+
+        document.getElementById('scan-wifi-ssid').textContent = ssid;
+        document.getElementById('scan-wifi-pass').textContent = pass;
+        wifiBox.classList.remove('hidden');
+        historyLabel = `Scan WiFi: ${ssid}`;
+      } else if (/^https?:\/\//i.test(rawData)) {
+        badge.textContent = '🔗 QR Link / Website';
+        openLinkBtn.href = rawData;
+        openLinkBtn.classList.remove('hidden');
+        historyLabel = 'Scan Link';
+      } else if (/^BEGIN:VCARD/i.test(rawData)) {
+        badge.textContent = '👤 QR Kartu Kontak';
+        historyLabel = 'Scan Kontak';
+      } else {
+        badge.textContent = '📝 QR Teks';
+      }
+
+      saveHistoryItem('scanned', historyLabel, rawData);
+      card.classList.remove('hidden');
+      showToast('QR Code berhasil dipindai!', '✅');
+    }
+
+    function copyScannedText() {
+      if (lastScannedPayload) {
+        copyToClipboardSafe(lastScannedPayload, 'Hasil scan disalin!');
+      }
+    }
+
+    function copyWifiPassword() {
+      if (lastScannedWifiPass) {
+        copyToClipboardSafe(lastScannedWifiPass, 'Password WiFi disalin!');
+      } else {
+        showToast('WiFi ini tidak menggunakan password', 'ℹ️');
+      }
+    }
+
+    function loadScannedIntoGenerator() {
+      if (!lastScannedPayload) return;
+      switchTab('buat');
+      if (/^https?:\/\//i.test(lastScannedPayload)) {
+        setQrType('url');
+        document.getElementById('qr-input-url').value = lastScannedPayload;
+      } else {
+        setQrType('text');
+        document.getElementById('qr-input-text').value = lastScannedPayload;
+      }
+      generateQrPreview();
+      showToast('Dimuat ke Generator QR!', '✨');
+    }
+
+    // =========================================================================
+    // 6. ALAT KOMPRES UKURAN FOTO
+    // =========================================================================
+    function handleCompressFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      originalFileBytes = file.size;
+      originalFileName = file.name.replace(/\.[^/.]+$/, '') || 'foto';
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          originalImageObj = img;
+          document.getElementById('compress-orig-size').textContent = formatBytes(originalFileBytes);
+          document.getElementById('compress-orig-dim').textContent = `${img.width} × ${img.height} px`;
+          document.getElementById('compress-workspace').classList.remove('hidden');
+          runPhotoCompression();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCompressPreset(qualityFloat, maxWidth) {
+      document.getElementById('compress-quality-slider').value = Math.round(qualityFloat * 100);
+      document.getElementById('compress-max-width').value = String(maxWidth);
+      onCompressControlChange();
+    }
+
+    function onCompressControlChange() {
+      const qVal = document.getElementById('compress-quality-slider').value;
+      document.getElementById('compress-quality-label').textContent = `${qVal}%`;
+      runPhotoCompression();
+    }
+
+    function runPhotoCompression() {
+      if (!originalImageObj) return;
+
+      const quality = (parseInt(document.getElementById('compress-quality-slider').value, 10) || 78) / 100;
+      const maxWidth = parseInt(document.getElementById('compress-max-width').value, 10) || 0;
+      const mimeType = document.getElementById('compress-format').value || 'image/jpeg';
+
+      let targetW = originalImageObj.width;
+      let targetH = originalImageObj.height;
+
+      if (maxWidth > 0 && targetW > maxWidth) {
+        targetH = Math.round((targetH * maxWidth) / targetW);
+        targetW = maxWidth;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+
+      // Latar putih untuk JPEG jika sumber foto PNG transparan
+      if (mimeType === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
+      ctx.drawImage(originalImageObj, 0, 0, targetW, targetH);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return;
+          compressedBlob = blob;
+
+          if (compressedPreviewUrl) {
+            URL.revokeObjectURL(compressedPreviewUrl);
+          }
+          compressedPreviewUrl = URL.createObjectURL(blob);
+          document.getElementById('compress-preview-img').src = compressedPreviewUrl;
+
+          document.getElementById('compress-new-size').textContent = formatBytes(blob.size);
+          document.getElementById('compress-new-dim').textContent = `${targetW} × ${targetH} px`;
+
+          const savedPct = originalFileBytes > 0
+            ? Math.round(((originalFileBytes - blob.size) / originalFileBytes) * 100)
+            : 0;
+
+          const badge = document.getElementById('compress-saved-badge');
+          if (savedPct > 0) {
+            badge.textContent = `Hemat ${savedPct}%`;
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-white text-blue-700 font-extrabold';
+          } else {
+            badge.textContent = 'Ukuran Optimal';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-white/90 text-slate-700 font-extrabold';
+          }
+        },
+        mimeType,
+        quality
+      );
+    }
+
+    function downloadCompressedPhoto() {
+      if (!compressedBlob) {
+        showToast('Pilih foto terlebih dahulu', '⚠️');
+        return;
+      }
+      const ext = compressedBlob.type === 'image/webp' ? 'webp' : 'jpg';
+      const url = URL.createObjectURL(compressedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Kompres_${originalFileName}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Foto hasil kompres berhasil diunduh!', '📥');
+    }
+
+    // =========================================================================
+    // 7. RIWAYAT QR & PWA INSTALL
+    // =========================================================================
+    function setHistoryFilter(filter) {
+      currentHistoryFilter = filter;
+      ['all', 'created', 'scanned'].forEach(f => {
+        const btn = document.getElementById(`hist-filter-${f}`);
+        btn.className = f === filter
+          ? 'py-1.5 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm transition'
+          : 'py-1.5 rounded-xl text-xs font-bold text-slate-600 transition';
+      });
+      renderHistoryTab();
+    }
+
+    function renderHistoryTab() {
+      const container = document.getElementById('qr-history-list');
+      const filtered = qrHistory.filter(item =>
+        currentHistoryFilter === 'all' ? true : item.kind === currentHistoryFilter
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-3xl mb-1.5">📭</div>
+            <p class="text-xs font-bold text-slate-600">Belum ada riwayat QR</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">QR yang kamu buat atau scan akan otomatis tercatat di sini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isScan = item.kind === 'scanned';
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isScan ? 'bg-cyan-100 text-cyan-800' : 'bg-blue-100 text-blue-800'}">
+                  ${isScan ? 'Scan' : 'Dibuat'}
+                </span>
+                <span class="text-[11px] font-bold text-slate-700 truncate">${escapeHTML(item.label)}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">• ${item.time}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-900 truncate mt-1">${escapeHTML(item.content)}</p>
+            </div>
+            <button type="button" onclick="copyHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 text-xs font-bold shrink-0 active:scale-95 transition">
+              Salin
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyHistoryItem(id) {
+      const found = qrHistory.find(i => i.id === id);
+      if (found) copyToClipboardSafe(found.content, 'Konten QR disalin!');
+    }
+
+    function confirmClearHistory() {
+      if (qrHistory.length === 0) {
+        showToast('Riwayat sudah kosong', 'ℹ️');
+        return;
+      }
+      document.getElementById('confirm-title').textContent = 'Hapus Semua Riwayat?';
+      document.getElementById('confirm-message').textContent = 'Seluruh catatan riwayat buat & scan QR akan dikosongkan.';
+      confirmCallback = () => {
+        qrHistory = [];
+        localStorage.removeItem(HISTORY_KEY);
+        renderHistoryTab();
+        showToast('Riwayat dibersihkan', '🗑️');
+      };
+      openModal('modal-confirm');
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (typeof confirmCallback === 'function') {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    ['modal-confirm', 'modal-install-guide'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      toast.classList.add('animate-pop-in');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Dukungan Install PWA Chrome
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-header-install');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') deferredInstallPrompt = null;
+      } else {
+        openModal('modal-install-guide');
+      }
+    }
+
+    // =========================================================================
+    // 8. INISIALISASI APLIKASI
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadHistory();
+      generateQrPreview();
+    });
+  </script>
+</body>
+</html>
